@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Piece 1v1 Draft</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    background: #fdf1d6;
+    color: #222;
+  }
+
+
+  h1 {
+    margin-bottom: 20px;
+    color: #e74c3c;
+    font-size: 3em;
+    text-shadow: 2px 2px #f39c12;
+  }
+
+
+  #boards {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+
+  .board {
+    border: 5px solid #8b4513;
+    background: #fff8dc;
+    padding: 15px;
+    width: 240px;
+    border-radius: 10px;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+  }
+
+
+  .board.current {
+    border-color: #e74c3c;
+    box-shadow: 0 0 25px rgba(231,76,60,0.7);
+  }
+
+
+  .slot {
+    width: 200px;
+    height: 60px;
+    border: 3px solid #000;
+    margin: 10px auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    background: #fef5dc;
+    font-weight: bold;
+    padding: 3px;
+    border-radius: 5px;
+    transition: all 0.2s ease;
+    text-align: center;
+    box-shadow: inset -3px -3px 5px rgba(0,0,0,0.2);
+  }
+
+
+  .slot:hover {
+    background: #ffeaa7;
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #e67e22;
+  }
+
+
+  #draw, #skip, #restart {
+    margin: 10px;
+    padding: 12px 25px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+
+  #draw { background-color: #0984e3; color: #fff; border: none; }
+  #skip { background-color: #fd79a8; color: #fff; border: none; }
+  #restart { background-color: #00b894; color: #fff; border: none; display: none; }
+
+
+  #current {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+
+
+<h1>One Piece 1v1 Draft</h1>
+
+
+<button id="draw">Draw a Character</button>
+<button id="skip">Skip Character</button>
+<button id="restart">Restart Game</button>
+
+
+<p id="current">Click draw to start. Player 1's turn.</p>
+
+
+<div id="boards">
+  <div class="board" id="player1">
+    <h3>Player 1</h3>
+    <div class="slot" data-role="Captain">Captain<br><span class="char"></span></div>
+    <div class="slot" data-role="Vice Captain">Vice Captain<br><span class="char"></span></div>
+    <div class="slot" data-role="Tank">Tank<br><span class="char"></span></div>
+    <div class="slot" data-role="Healer">Healer<br><span class="char"></span></div>
+    <div class="slot" data-role="Support">Support<br><span class="char"></span></div>
+    <div class="slot" data-role="Support">Support<br><span class="char"></span></div>
+  </div>
+
+
+  <div class="board" id="player2">
+    <h3>Player 2</h3>
+    <div class="slot" data-role="Captain">Captain<br><span class="char"></span></div>
+    <div class="slot" data-role="Vice Captain">Vice Captain<br><span class="char"></span></div>
+    <div class="slot" data-role="Tank">Tank<br><span class="char"></span></div>
+    <div class="slot" data-role="Healer">Healer<br><span class="char"></span></div>
+    <div class="slot" data-role="Support">Support<br><span class="char"></span></div>
+    <div class="slot" data-role="Support">Support<br><span class="char"></span></div>
+  </div>
+</div>
+
+
+<script>
+let originalDeck = [
+  "Monkey D. Luffy","Roronoa Zoro","Nami","Usopp","Sanji","Tony Tony Chopper","Nico Robin","Franky","Brook","Jinbe",
+  "Portgas D. Ace","Sabo","Monkey D. Dragon","Monkey D. Garp","Silvers Rayleigh","Shanks","Dracule Mihawk","Boa Hancock",
+  "Edward Newgate","Kaido","Charlotte Linlin","Marshall D. Teach","Blackbeard",
+  "Sakazuki (Akainu)","Kuzan (Aokiji)","Borsalino (Kizaru)","Issho (Fujitora)","Sengoku","Tsuru",
+  "Rob Lucci","Kaku","Blueno","Kalifa","Jabra","Kumadori","Spandam",
+  "Koala","Emporio Ivankov","Bartholomew Kuma","Sentomaru","Belo Betty","Hack","Inazuma","Karasu","Lindbergh","Morley",
+  "Trafalgar D. Water Law","Eustass Kid","Jewelry Bonney","Killer","X Drake","Basil Hawkins","Capone Bege","Scratchmen Apoo","Bartolomeo","Cavendish","Urouge",
+  "Charlotte Katakuri","Charlotte Smoothie","Charlotte Cracker","Charlotte Oven","Charlotte Pudding","Charlotte Brûlée","Charlotte Perospero","Charlotte Snack","Charlotte Compote","Charlotte Mont-d'Or",
+  "Vinsmoke Judge","Vinsmoke Reiju","Vinsmoke Ichiji","Vinsmoke Niji","Vinsmoke Yonji","Vinsmoke Yonji (Timeskip)",
+  "Saint Garling Figarland","Shamrock","Imu","Loki",
+  "Donquixote Doflamingo","Caesar Clown","Vergo","Trebol","Sugar","Baby 5","Monet","Moria","Absalom","Enel","Arlong","Hody Jones","Crocus","Bellamy","Perona","Foxy","Wapol","Don Krieg","Alvida","Kuro","Magellan","Hannyabal","Spandine","Fukurokuju","Iceburg","Tom","Kyros","Rebecca","Viola","Kinemon","Kanjuro","Raizo","Kozuki Momonosuke","Kozuki Oden","Hiyori","Kikunojo","Ashura Doji","Inuarashi","Nekomamushi","Kyoshiro","Pedro","Carrot","Pekoms","Shirahoshi","Tamago","Duval","Mr. 2 Bon Clay","Sentomaru","Kuma (Pacifista)","Franky (Post-Timeskip)","Brook (Post-Timeskip)","Chopper (Post-Timeskip)","Carrot","Pedro","Pekoms","Capone Bege",
+  "Coby","Helmeppo","Tsuru","Sentomaru","Fukuro","Fullbody","Neptune","Wicca","Kawamatsu","Denjiro","Kurozumi Orochi","Kurozumi Kanjuro","Kurozumi Higurashi","Kurozumi Komurasaki","Yamato",
+];
+
+
+let deck = [...originalDeck];
+let currentChar = null;
+let playerTurn = 1;
+let skipUsed = {1:false, 2:false};
+
+
+function drawCharacter() {
+  if(deck.length === 0){
+    document.getElementById('current').textContent = "Deck is empty!";
+    document.getElementById('draw').style.display = "none";
+    return;
+  }
+  const index = Math.floor(Math.random() * deck.length);
+  currentChar = deck[index];
+  document.getElementById('current').textContent = `Drawn: ${currentChar} - Player ${playerTurn}'s turn`;
+}
+
+
+document.getElementById('draw').addEventListener('click', drawCharacter);
+document.getElementById('skip').addEventListener('click', () => {
+  if(skipUsed[playerTurn]){
+    document.getElementById('current').textContent = `Player ${playerTurn} already used skip!`;
+    return;
+  }
+  if(currentChar){
+    currentChar = null;
+    skipUsed[playerTurn] = true;
+    document.getElementById('current').textContent = `Player ${playerTurn} skipped their turn. Click draw.`;
+  }
+});
+document.getElementById('restart').addEventListener('click', () => {
+  deck = [...originalDeck];
+  currentChar = null;
+  playerTurn = 1;
+  skipUsed = {1:false, 2:false};
+  document.getElementById('current').textContent = "Click draw to start. Player 1's turn.";
+  document.getElementById('draw').style.display = "inline-block";
+  document.getElementById('restart').style.display = "none";
+  document.querySelectorAll('.slot .char').forEach(span => span.textContent = "");
+  updateBoardHighlight();
+});
+
+
+function setupBoard(playerId){
+  const boardSlots = document.querySelectorAll(`#${playerId} .slot`);
+  boardSlots.forEach(slot => {
+    slot.addEventListener('click', () => {
+      if(currentChar && slot.querySelector('.char').textContent === "" &&
+         ((playerTurn === 1 && playerId === 'player1') || (playerTurn === 2 && playerId === 'player2'))){
+        slot.querySelector('.char').textContent = currentChar;
+        deck = deck.filter(c => c !== currentChar);
+        currentChar = null;
+        playerTurn = playerTurn === 1 ? 2 : 1;
+        updateBoardHighlight();
+        if(allSlotsFilled()){
+          document.getElementById('draw').style.display = "none";
+          document.getElementById('current').textContent = "Draft complete!";
+          document.getElementById('restart').style.display = "inline-block";
+        } else {
+          document.getElementById('current').textContent = `Draw a character - Player ${playerTurn}'s turn`;
+        }
+      }
+    });
+  });
+}
+
+
+function allSlotsFilled(){
+  const slots = document.querySelectorAll('.slot');
+  return [...slots].every(slot => slot.querySelector('.char').textContent !== "");
+}
+
+
+function updateBoardHighlight(){
+  const board1 = document.getElementById('player1');
+  const board2 = document.getElementById('player2');
+  if(playerTurn === 1){
+    board1.classList.add('current');
+    board2.classList.remove('current');
+  } else {
+    board2.classList.add('current');
+    board1.classList.remove('current');
+  }
+}
+
+
+setupBoard('player1');
+setupBoard('player2');
+updateBoardHighlight();
+</script>
+
+
+</body>
+</html>
